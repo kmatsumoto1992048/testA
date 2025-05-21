@@ -13,16 +13,20 @@ def execute_process():
         source_file_2 = r'C:\Users\kmatsumoto\Documents\SAP\SAP GUI\z4.XLSX'  # 追加するファイルのパス
         source_file_3 = r'C:\Users\kmatsumoto\Documents\SAP\SAP GUI\ms3.XLSX'  # 追加するファイルのパス
         source_file_4 = r'C:\Users\kmatsumoto\Documents\SAP\SAP GUI\ms4.XLSX'  # 追加するファイルのパス
+        source_file_5 = r'C:\Users\kmatsumoto\Documents\SAP\SAP GUI\ms5.XLSX'  # 追加するファイルのパス
         
         destination_file_1 = drive_letter + r'\h.XLSX'  # コピー先のパス
         destination_file_2 = drive_letter + r'\z4.XLSX'  # 追加するファイルのコピー先のパス
         destination_file_3 = drive_letter + r'\ms3.XLSX'  # コピー先のパス
         destination_file_4 = drive_letter + r'\ms4.XLSX'  # 追加するファイルのコピー先のパス
+        destination_file_5 = drive_letter + r'\ms5.XLSX'  # 追加するファイルのコピー先のパス
+
 
         shutil.copy(source_file_1, destination_file_1)
         shutil.copy(source_file_2, destination_file_2)  # 追加するファイルのコピー
         shutil.copy(source_file_3, destination_file_3)
         shutil.copy(source_file_4, destination_file_4)  # 追加するファイルのコピー
+        shutil.copy(source_file_5, destination_file_5)  # 追加するファイルのコピー
         
     except Exception as e:
         messagebox.showerror("エラー", f'エラーが発生しました: {str(e)}')
