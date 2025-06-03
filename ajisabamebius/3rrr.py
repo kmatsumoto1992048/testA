@@ -99,7 +99,7 @@ button_mapping = {
     "SAP集計": "startSAP.py",
     "EXL全閉": "closeEXL.py",
     "JS速報": "jsCOPY.py", 
-    "copySEV": "copySEVER.py", 
+    "copySEV": "copySEVER2.py", 
     "bakupDAY": "bakDAY.py", 
     #"JS速報": "jsCOPY.py", 
     "物件SARCH": "ListUP.py", 
@@ -123,7 +123,7 @@ button_mapping = {
     #"uriage": "uriagePRO.py", 
     #"uriageLIST": "uriageLIST.py", 
     "choiceLIST": "ListChoice02.py", 
-    "ketsuRNA": "ketsuTEN.py",   
+    "ms345h": "hms345z4.py",   
     "ketsuMRG": "ketsuVBS.py", 
     "TENPO": "TENPO.py", 
     "結合SAP": "ketsuSAP.py",   
@@ -165,7 +165,8 @@ for button_text, script_name in button_mapping.items():
         button_style.configure(unique_style_name, background="#6b6b6b")
     elif button_text == "BUreport":
         button_style.configure(unique_style_name, background="#27ae60")
-            
+    elif button_text == "ms345h":
+        button_style.configure(unique_style_name, background="#27ae60")   
             
         
     else:
