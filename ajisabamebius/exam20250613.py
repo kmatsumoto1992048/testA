@@ -11,13 +11,30 @@ excel_path = r'C:\exzam\questions.xlsx'
 # 結果保存用CSVファイルのパス
 results_csv = r'C:\exzam\quiz_results.csv'
 
-# Excelファイルからデータを読み込む（最大10問）
-df = pd.read_excel(excel_path, engine='openpyxl').head(3)
+# Excelファイルからデータを読み込む（最大5問）
+#df = pd.read_excel(excel_path, engine='openpyxl').head(12)
+
+
+# Excelファイルからデータを読み込んでランダムに並び替え（最大5問）
+df = pd.read_excel(excel_path, engine='openpyxl').sample(frac=1).head(5)
+
+
+# ダークモードの色設定
+BG_COLOR = "#2e2e2e"
+FG_COLOR = "#ffffff"
+BTN_BG = "#444444"
+BTN_FG = "#ffffff"
+CORRECT_COLOR = "#00ff88"
+WRONG_COLOR = "#ff5555"
 
 class QuizApp:
     def __init__(self, master, questions_df):
         self.master = master
         self.master.title("クイズタイムショック")
+        self.master.geometry("600x500")
+        self.master.resizable(False, False)
+        self.master.configure(bg=BG_COLOR)
+
         self.questions = questions_df
         self.index = 0
         self.score = 0
@@ -28,18 +45,18 @@ class QuizApp:
         self.create_name_input()
 
     def create_name_input(self):
-        self.name_frame = tk.Frame(self.master)
-        self.name_frame.pack(pady=20)
+        self.name_frame = tk.Frame(self.master, bg=BG_COLOR)
+        self.name_frame.pack(pady=40)
 
-        tk.Label(self.name_frame, text="名前：", font=("meiryo", 12)).grid(row=0, column=0, padx=5)
-        self.name_entry = tk.Entry(self.name_frame, font=("meiryo", 12))
-        self.name_entry.grid(row=0, column=1, padx=5)
+        tk.Label(self.name_frame, text="名　　前：", font=("meiryo", 14), bg=BG_COLOR, fg=FG_COLOR).grid(row=0, column=0, padx=10, pady=10)
+        self.name_entry = tk.Entry(self.name_frame, font=("meiryo", 14), width=30, bg=BTN_BG, fg=FG_COLOR, insertbackground=FG_COLOR)
+        self.name_entry.grid(row=0, column=1, padx=10, pady=10)
 
-        tk.Label(self.name_frame, text="社員コード（7桁）：", font=("meiryo", 12)).grid(row=1, column=0, padx=5)
-        self.code_entry = tk.Entry(self.name_frame, font=("meiryo", 12))
-        self.code_entry.grid(row=1, column=1, padx=5)
+        tk.Label(self.name_frame, text="社員コード：", font=("meiryo", 14), bg=BG_COLOR, fg=FG_COLOR).grid(row=1, column=0, padx=10, pady=10)
+        self.code_entry = tk.Entry(self.name_frame, font=("meiryo", 14), width=30, bg=BTN_BG, fg=FG_COLOR, insertbackground=FG_COLOR)
+        self.code_entry.grid(row=1, column=1, padx=10, pady=10)
 
-        tk.Button(self.name_frame, text="開始", font=("meiryo", 12), command=self.start_quiz).grid(row=2, column=0, columnspan=2, pady=10)
+        tk.Button(self.name_frame, text="開始", font=("meiryo", 14), bg=BTN_BG, fg=BTN_FG, command=self.start_quiz).grid(row=2, column=0, columnspan=2, pady=20)
 
     def start_quiz(self):
         self.username = self.name_entry.get().strip()
@@ -56,13 +73,16 @@ class QuizApp:
         self.create_widgets()
 
     def create_widgets(self):
-        self.question_label = tk.Label(self.master, text="", font=("meiryo", 14), wraplength=400, justify="left")
+        self.meta_label = tk.Label(self.master, text="", font=("meiryo", 11), fg="#cccccc", bg=BG_COLOR)
+        self.meta_label.pack(pady=(10, 0))
+
+        self.question_label = tk.Label(self.master, text="", font=("meiryo", 14), wraplength=500, justify="left", bg=BG_COLOR, fg=FG_COLOR)
         self.question_label.pack(pady=10)
 
-        self.button_frame = tk.Frame(self.master)
+        self.button_frame = tk.Frame(self.master, bg=BG_COLOR)
         self.button_frame.pack(pady=10)
 
-        self.result_label = tk.Label(self.master, text="", font=("meiryo", 20))
+        self.result_label = tk.Label(self.master, text="", font=("meiryo", 20), bg=BG_COLOR)
         self.result_label.pack(pady=10)
 
         self.load_question()
@@ -79,6 +99,9 @@ class QuizApp:
             return
 
         row = self.questions.iloc[self.index]
+        category = row.get('カテゴリー', '不明')
+        author = row.get('出題者', '不明')
+        self.meta_label.config(text=f"カテゴリー: {category}　|　出題者: {author}")
         self.question_label.config(text=f"{self.index + 1}問目: {row['問題文']}")
 
         for btn in self.buttons:
@@ -101,7 +124,8 @@ class QuizApp:
         for i, choice in enumerate(shuffled_choices):
             label = chr(ord('A') + i)
             btn = tk.Button(self.button_frame, text=f"{label}: {choice}", font=("meiryo", 12),
-                            width=30, command=lambda l=label: self.check_answer(l))
+                            width=40, bg=BTN_BG, fg=BTN_FG, activebackground="#666666",
+                            command=lambda l=label: self.check_answer(l))
             btn.pack(fill='x', padx=20, pady=5)
             self.buttons.append(btn)
 
@@ -111,9 +135,11 @@ class QuizApp:
 
         if selected_label == self.correct:
             self.score += 1
-            self.result_label.config(text="◯ 正解！", fg="green")
+            self.result_label.config(text="◯ 正解！", fg=CORRECT_COLOR)
         else:
-            self.result_label.config(text="✕ 不正解", fg="red")
+            self.result_label.config(text="✕ 不正解", fg=WRONG_COLOR)
+            correct_index = ord(self.correct) - ord('A')
+            self.buttons[correct_index].config(bg=CORRECT_COLOR)
 
         self.index += 1
         self.master.after(1500, self.load_question)
